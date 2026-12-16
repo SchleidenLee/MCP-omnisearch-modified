@@ -14,6 +14,12 @@ import {
 	register_github_search,
 } from './github-search.js';
 import {
+	get_provider_status_entries as get_image_provider_status_entries,
+	get_available as get_image_providers,
+	initialize_image_search,
+	register_image_search,
+} from './image-search.js';
+import {
 	get_provider_status_entries as get_extract_provider_status_entries,
 	get_available_providers as get_extract_providers,
 	initialize_web_extract,
@@ -61,6 +67,12 @@ export const initialize_providers = () => {
 		...get_github_provider_status_entries(),
 	);
 
+	if (initialize_image_search()) {
+		for (const p of get_image_providers())
+			available_providers.search.add(p);
+	}
+	provider_status_entries.push(...get_image_provider_status_entries());
+
 	if (initialize_ai_search()) {
 		for (const p of get_ai_providers())
 			available_providers.ai_response.add(p);
@@ -105,6 +117,7 @@ export const initialize_providers = () => {
 export const register_tools = (server: McpServer<GenericSchema>) => {
 	register_web_search(server);
 	register_github_search(server);
+	register_image_search(server);
 	register_ai_search(server);
 	register_web_extract(server);
 };

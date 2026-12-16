@@ -17,16 +17,18 @@ processing through four consolidated tools.
 
 ### 🔍 `web_search` — Web Search
 
-Search the web for information. Providers: tavily (factual/citations),
-brave (privacy/operators), kagi (quality/operators), exa
-(AI-semantic), kagi_enrichment (specialized indexes).
+Search the web for information. Providers: parallel (high quality,
+long excerpts), tavily (factual/citations), brave
+(privacy/operators), kagi (quality/operators), exa (AI-semantic),
+kagi_enrichment (specialized indexes).
 
 Parameters:
 
 - `query` (string, required): Search query
-- `provider` (string, optional): `tavily`, `brave`, `kagi`, `exa`, or
-  `kagi_enrichment`. If omitted, auto-selects the best available provider
-  based on priority, success rate, and response time.
+- `provider` (string, optional): `parallel`, `tavily`, `brave`,
+  `kagi`, `exa`, or `kagi_enrichment`. If omitted, auto-selects the
+  best available provider based on priority, success rate, and
+  response time.
 - `limit` (number, optional): Maximum number of results (default: 10)
 - `include_domains` (array, optional): Only return results from these
   domains
@@ -65,10 +67,24 @@ Parameters:
 - `sort` (string, optional): `stars`, `forks`, or `updated`
   (repositories only)
 
+### 🖼️ `image_search` — Image Search
+
+Search the web for images (powered by Parallel). Returns the direct
+image URL, the page it appears on, and its size.
+
+Parameters:
+
+- `query` (string, required): What to find pictures of
+- `limit` (number, optional): Maximum number of images (default: 10,
+  max 20)
+- `mode` (string, optional): `fast` (default, cheapest) or `advanced`
+  (better matches, slower and more expensive)
+
 ### 📄 `web_extract` — Content Extraction and Processing
 
 Extract, process, or summarize web content from URLs. Providers:
-tavily (content extraction), kagi (summarization of
+parallel (full page content, including PDFs), tavily (content
+extraction), kagi (summarization of
 pages/videos/podcasts), firecrawl
 (scraping/crawling/mapping/structured extraction/interactive), exa
 (content retrieval/similar pages).
@@ -76,8 +92,8 @@ pages/videos/podcasts), firecrawl
 Parameters:
 
 - `url` (string or array, required): URL or array of URLs to process
-- `provider` (string, required): `tavily`, `kagi`, `firecrawl`, or
-  `exa`
+- `provider` (string, required): `parallel`, `tavily`, `kagi`,
+  `firecrawl`, or `exa`
 - `mode` (string, optional): Processing mode. Firecrawl:
   scrape/crawl/map/extract/actions. Exa: contents/similar. Tavily:
   extract. Kagi: summarize. Defaults to provider default.
@@ -345,6 +361,8 @@ API keys will be activated:
 - `EXA_API_KEY`: For Exa AI services (Search, Answer, Contents,
   Similar)
 - `LINKUP_API_KEY`: For Linkup AI search with sourced answers
+- `PARALLEL_API_KEY`: For Parallel (web search, image search, and
+  full page extraction)
 - `FIRECRAWL_API_KEY`: For Firecrawl services (Scrape, Crawl, Map,
   Extract, Actions)
 - `FIRECRAWL_BASE_URL`: For self-hosted Firecrawl instances (optional,

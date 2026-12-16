@@ -1,4 +1,140 @@
-# mcp-omnisearch API 优先级与 Fallback 机制 - 实施计划
+# 待办：新增搜索供应商接入
+
+> 创建：2026-12-15
+> 状态：部分完成（2026-12-15 已接入 Parallel 搜索 / 读网页 / 搜图，Brave 已配 key 并上线，均已部署到运行目录）
+> 已完成的做法：项目在 WSL 里编译（`./node_modules/.bin/vp pack`），再把 `dist/` 复制到运行目录 `X:\AI\MCP\mcp-omnisearch\dist\`；运行目录有自己的 `.env`，新增 key 要写到那里才生效。
+> 目标：接入 `PROVIDER_TESTING.md` 里测试通过的供应商，同时保证现有四个工具（`web_search`、`web_extract`、`ai_search`、`github_search`）行为稳定。
+> 配套文件：`PROVIDER_TESTING.md`（供应商申请、key、测试结果）。
+
+---
+
+## 现状
+
+| 项目 | 现在的情况 |
+|---|---|
+| 工具 | `web_search`、`web_extract`、`ai_search`、`github_search`，定义在 `src/server/tools/` |
+| 搜索供应商 | tavily、exa、brave、parallel（均已配 key）；kagi、kagi_enrichment（有代码，没配 key） |
+| 读网页供应商 | firecrawl（scrape / crawl / map / extract / actions）、tavily extract、exa contents、parallel extract（取网页全文） |
+| 搜图 | parallel_images，工具名 `image_search`（2026-12-15 新增） |
+| AI 回答供应商 | linkup、exa_answer、kagi_fastgpt |
+| 通用机制 | `ProviderRegistry` + `ProviderSelector`（优先级、权重）+ `CooldownManager`（限流 / 月度额度）+ 回调钩子，由 `execute_with_fallback` 串起来 |
+| 配置 | `src/config/env.ts`；优先级、冷却、权重通过环境变量里的 JSON 配置，默认值是空对象 |
+| 代理 | 已设置 `HTTP_PROXY` / `HTTPS_PROXY` |
+
+## 一、接入新供应商
+
+每家的改动都遵循同一个模式：在 `src/providers/<类别>/<名称>/index.ts` 新建文件，在 `src/config/env.ts` 加环境变量，在对应工具文件里 `registerProvider`，补单元测试。
+
+**写代码之前必须先做的一步：查官方文档，确认请求格式。** 每家供应商的接口格式都可能不一样，不能照着别家的写法或凭印象猜。Parallel 第一次测试就因为格式猜错被拒绝（必须传关键词列表，结果数量要放在内层字段里）。每家要确认的内容：
+
+- 请求地址和请求方法
+- 验证方式（请求头名称、格式）
+- 必填字段和可选字段（尤其是查询内容、结果数量、时间过滤、限定网站分别叫什么、放在哪一层）
+- 分页或上限
+- 返回结果的字段结构
+- 出错时的状态码和错误内容（用于判断额度用完、限流、key 无效）
+
+确认后把要点记进 `PROVIDER_TESTING.md` 的「请求格式记录」表，再动手写代码。
+
+### 1.1 第一批：不要 key，当天可做
+
+| 供应商 | 接入的工具 | 要点 |
+|---|---|---|
+| Parallel 免 key 版 | `web_search`、`web_extract` | 只支持 MCP 协议（`https://mcp.parallel.ai/mcp`），需要发 JSON-RPC 请求，和现有的普通 HTTP 供应商写法不同，要先做一个小工具函数处理 MCP 握手和调用 |
+| DuckDuckGo | `web_search` | 解析 HTML 页面，要写容错：页面结构变了就返回“不可用”，让后备链继续往下走 |
+| You.com、AnySearch | `web_search` | 普通 HTTP 接口，按 IP 限流，要加冷却处理 |
+| Jina Reader | `web_extract` | 普通 HTTP 接口，只能读网页 |
+
+### 1.2 第二批：需要申请 key
+
+| 供应商 | 接入的工具 | 要点 |
+|---|---|---|
+| Parallel 绑卡版 | `web_search`、`web_extract` | **已完成**（2026-12-15）：搜索用 fast 档，读网页取全文；有 key 时优先于免 key 版 |
+| Brave | `web_search` | **已完成**（2026-12-15）：key 已写入运行目录 `.env`，项目内实测通过 |
+| 智谱、博查、DeepSeek | `web_search` | 智谱已放弃（没有免费额度，用户决定）；博查、DeepSeek 未申请。国内接口，必须绕过代理（设置 `NO_PROXY`），否则请求会走代理出问题 |
+| Ollama Web Search | `web_search`、`web_extract` | 额度不透明，优先级放低 |
+| SearXNG | `web_search` | 需要用户部署好实例后，把地址填进配置 |
+
+### 1.3 新增工具：搜图（已完成，2026-12-15）
+
+已用 Parallel 的搜图接口新增工具 `image_search`，代码在 `src/server/tools/image-search.ts`。目前只有 Parallel 一家支持搜图，暂时没有后备供应商，Parallel 不可用时直接报错。
+
+- 入参：关键词或描述、数量（上限以接口参数参考为准）
+- 返回：标题、图片直链、图片所在网页、宽高
+- 写代码前先读参数参考页 https://docs.parallel.ai/api-reference/search/image-search.md ，确认数量上限、尺寸或比例过滤等参数
+- 不和其他供应商混用，单独作为一个工具
+
+### 1.4 不接入
+
+Perplexity、Grok、MiniMax、Kagi：没有免费额度，或门槛高，和“免费聚合”的定位不符。
+
+## 二、功能适配（不同供应商能力不一样）
+
+### 2.1 先建一张能力表
+
+在 `src/server/provider-registry.ts` 的 `ProviderDefinition` 里，把每家支持的能力写成明确字段，选择供应商时按能力筛选，不再只看有没有 key。
+
+| 能力 | 字段（建议） | 说明 |
+|---|---|---|
+| 返回的内容形态 | `result_kind`: `results` / `excerpts` / `answer` | 结果列表、给模型看的摘录、AI 写好的回答，三者不能混在一起返回 |
+| 时间范围过滤 | `supports_time_range` | 支持 `before:` `after:` 之类参数的只有 Brave、Kagi 等 |
+| 限定网站 | `supports_site_filter` | 支持 `site:` 语法 |
+| 结果数量可调 | `supports_count`，并写明上限 | 免 key 版 Parallel 不能调数量 |
+| 语言、地区 | `supports_language`、`supports_country` | |
+| 读网页方式 | `fetch_kind`: `live` / `cached` | Exa 读的是缓存副本，Firecrawl、Jina、Parallel 读的是实时内容 |
+| 是否需要代理 | `needs_proxy`: `never` / `always` | 国内供应商设为 `never` |
+
+### 2.2 参数不支持时的处理
+
+调用方传了某家不支持的参数时，统一规则：**忽略该参数，并在返回结果里注明“某参数未生效”**，不要报错中断，也不要静默丢弃。
+
+### 2.3 返回格式统一
+
+所有供应商都转换成同一种内部结果格式（标题、网址、摘要、发布时间、来源供应商）。缺少的字段留空，不自己编造。返回结果里带上供应商名称，方便排查哪家出的问题。
+
+### 2.4 错误识别
+
+在现有的错误分类（额度用完、限流、服务端错误）基础上，为每个新供应商补充它特有的错误码，写进错误映射，保证额度用完时触发月度冷却，限流时触发短暂冷却。
+
+## 三、保证现有四个工具稳定
+
+### 3.1 固定默认优先级
+
+现在优先级默认是空对象，供应商顺序不固定。要给每个类别设置默认顺序，并保证新加的供应商排在已验证的供应商后面，例如：
+
+- `web_search`：exa → tavily → parallel → duckduckgo
+- `web_extract` 读单个网页：firecrawl scrape → exa contents → tavily extract → jina
+- `ai_search`：exa_answer → linkup
+
+### 3.2 每家供应商一份真实调用测试
+
+新建 `scripts/test-providers.mjs`：从 `.env` 读取 key，逐家发一条真实查询，输出成功或失败、耗时、返回条数。`PROVIDER_TESTING.md` 里的“测试状态”就用这个脚本的结果来填。
+
+### 3.3 四个工具各一份回归测试
+
+每个工具至少覆盖：首选供应商成功、首选失败后切换后备、全部失败时给出明确报错、传了不支持的参数时不中断。
+
+### 3.4 接入顺序
+
+每家供应商单独接入、单独测试、单独提交，不要一次接入多家，出问题时才能确定是哪家引起的。
+
+## 四、验收标准
+
+- [ ] 四个工具在现有供应商上的回归测试全部通过
+- [ ] 每个新供应商都能用测试脚本真实调用成功，结果记录在 `PROVIDER_TESTING.md`
+- [ ] 关掉任意一家供应商的 key，四个工具仍然能通过后备供应商正常工作
+- [ ] 传了某家不支持的参数时，调用不报错，并在结果里注明
+- [ ] README 补充新供应商的说明和配置方法
+
+## 五、需要你决定的事
+
+- [ ] SearXNG 是否由你来部署，部署地址是什么
+- [ ] Parallel 是否愿意绑卡（不绑卡只能用免 key 版，不能调参数）
+- [ ] 第一批接入的顺序是否按上面的排法
+
+---
+
+# 旧计划：mcp-omnisearch API 优先级与 Fallback 机制 - 实施计划
 
 > **最后更新**: 2026-05-22  
 > **状态**: 已完成 (Completed)  

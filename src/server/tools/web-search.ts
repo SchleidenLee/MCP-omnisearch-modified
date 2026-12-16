@@ -17,6 +17,7 @@ import { KagiEnrichmentSearchProvider } from '../../providers/enhancement/kagi-e
 import { BraveSearchProvider } from '../../providers/search/brave/index.js';
 import { ExaSearchProvider } from '../../providers/search/exa/index.js';
 import { KagiSearchProvider } from '../../providers/search/kagi/index.js';
+import { ParallelSearchProvider } from '../../providers/search/parallel/index.js';
 import { TavilySearchProvider } from '../../providers/search/tavily/index.js';
 import { get_provider_priority, get_provider_weight } from '../../config/provider-config.js';
 import { execute_with_fallback } from '../provider-fallback-executor.js';
@@ -32,6 +33,7 @@ export type WebSearchProviderName =
 	| 'tavily'
 	| 'brave'
 	| 'kagi'
+	| 'parallel'
 	| 'exa'
 	| 'kagi_enrichment';
 
@@ -51,6 +53,7 @@ export const initialize_web_search = (): boolean => {
 			tavily: config.search.tavily.api_key,
 			brave: config.search.brave.api_key,
 			kagi: config.search.kagi.api_key,
+			parallel: config.search.parallel.api_key,
 			exa: config.search.exa.api_key,
 			kagi_enrichment: config.enhancement.kagi_enrichment.api_key,
 		};
@@ -95,6 +98,10 @@ export const initialize_web_search = (): boolean => {
 		'domain_filters',
 		'semantic_search',
 	]);
+	registerProvider('parallel', ParallelSearchProvider, [
+		'web_search',
+		'domain_filters',
+	]);
 	registerProvider('kagi_enrichment', KagiEnrichmentSearchProvider, [
 		'specialized_indexes',
 		'web_enrichment',
@@ -125,7 +132,7 @@ export const register_web_search = (
 		{
 			name: 'web_search',
 			description:
-				'Search the web for information. Use when you need to find web pages, articles, or data. Providers: tavily (factual/citations), brave (privacy/operators), kagi (quality/operators), exa (AI-semantic), kagi_enrichment (specialized indexes). Brave/Kagi support query operators like site:, filetype:, lang:, before:, after:.',
+				'Search the web for information. Use when you need to find web pages, articles, or data. Providers: parallel (high quality/long excerpts), tavily (factual/citations), brave (privacy/operators), kagi (quality/operators), exa (AI-semantic), kagi_enrichment (specialized indexes). Brave/Kagi support query operators like site:, filetype:, lang:, before:, after:.',
 			annotations: {
 				readOnlyHint: true,
 				destructiveHint: false,

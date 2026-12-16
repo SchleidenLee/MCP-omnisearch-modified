@@ -25,6 +25,7 @@ import { FirecrawlExtractProvider } from '../../providers/processing/firecrawl-e
 import { FirecrawlMapProvider } from '../../providers/processing/firecrawl-map/index.js';
 import { FirecrawlScrapeProvider } from '../../providers/processing/firecrawl-scrape/index.js';
 import { KagiSummarizerProvider } from '../../providers/processing/kagi-summarizer/index.js';
+import { ParallelExtractProvider } from '../../providers/processing/parallel-extract/index.js';
 import { TavilyExtractProvider } from '../../providers/processing/tavily-extract/index.js';
 import { get_provider_priority, get_provider_weight } from '../../config/provider-config.js';
 import { execute_with_fallback } from '../provider-fallback-executor.js';
@@ -40,7 +41,8 @@ export type WebExtractProvider =
 	| 'tavily'
 	| 'kagi'
 	| 'firecrawl'
-	| 'exa';
+	| 'exa'
+	| 'parallel';
 
 export type WebExtractMode =
 	| 'extract'
@@ -144,6 +146,18 @@ export const initialize_web_extract = (): boolean => {
 		);
 	}
 
+	registerProvider(
+		make_key('parallel', 'extract'),
+		'parallel',
+		config.processing.parallel_extract.api_key,
+		'PARALLEL_API_KEY',
+		['extract'],
+		['content_extraction', 'raw_contents'],
+		() => new ParallelExtractProvider(),
+		'parallel',
+		'parallel',
+	);
+
 	for (const mode of ['contents', 'similar'] as const) {
 		registerProvider(
 			make_key('exa', mode),
@@ -177,6 +191,7 @@ const default_modes: Record<WebExtractProvider, WebExtractMode> = {
 	kagi: 'summarize',
 	firecrawl: 'scrape',
 	exa: 'contents',
+	parallel: 'extract',
 };
 
 const valid_modes: Record<WebExtractProvider, WebExtractMode[]> = {
@@ -184,6 +199,7 @@ const valid_modes: Record<WebExtractProvider, WebExtractMode[]> = {
 	kagi: ['summarize'],
 	firecrawl: ['scrape', 'crawl', 'map', 'extract', 'actions'],
 	exa: ['contents', 'similar'],
+	parallel: ['extract'],
 };
 
 export const register_web_extract = (
@@ -197,7 +213,7 @@ export const register_web_extract = (
 		{
 			name: 'web_extract',
 			description:
-				'Extract, process, or summarize web content from URLs. Use when you need to read page content, summarize articles, crawl sites, or extract structured data. Providers: tavily (content extraction), kagi (summarization of pages/videos/podcasts), firecrawl (scraping/crawling/mapping/structured extraction/interactive), exa (content retrieval/similar pages).',
+				'Extract, process, or summarize web content from URLs. Use when you need to read page content, summarize articles, crawl sites, or extract structured data. Providers: parallel (reads full page content incl. PDFs), tavily (content extraction), kagi (summarization of pages/videos/podcasts), firecrawl (scraping/crawling/mapping/structured extraction/interactive), exa (content retrieval/similar pages).',
 			annotations: {
 				readOnlyHint: true,
 				destructiveHint: false,

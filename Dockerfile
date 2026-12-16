@@ -39,7 +39,8 @@ RUN echo '{\
         "GITHUB_API_KEY": "${GITHUB_API_KEY}",\
         "EXA_API_KEY": "${EXA_API_KEY}",\
         "LINKUP_API_KEY": "${LINKUP_API_KEY}",\
-        "FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"\
+        "FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}",\
+        "PARALLEL_API_KEY": "${PARALLEL_API_KEY}"\
       }\
     }\
   }\

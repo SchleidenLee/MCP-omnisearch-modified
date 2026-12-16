@@ -1,5 +1,13 @@
 # mcp-omnisearch
 
+## 0.1.0
+
+### Minor Changes
+
+- Add Parallel as a provider for web search (fast mode, long excerpts), full page extraction (including PDFs), and a new `image_search` tool that returns direct image links, source pages and sizes.
+
+  Set `PARALLEL_API_KEY` to enable all three. `image_search` is powered by Parallel only and has no fallback provider.
+
 ## 0.0.25
 
 ### Patch Changes

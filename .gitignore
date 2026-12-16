@@ -32,5 +32,8 @@ coverage/
 .DS_Store
 Thumbs.db
 
+# Provider testing notes (contains API keys in plaintext)
+PROVIDER_TESTING.md
+
 # MCP Registry
 .mcpregistry_*

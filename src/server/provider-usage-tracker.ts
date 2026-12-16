@@ -7,7 +7,11 @@ interface UsageRecord {
 export class ProviderUsageTracker {
 	private readonly records = new Map<string, UsageRecord[]>();
 
-	recordCall(providerId: string, success: boolean, durationMs: number): void {
+	recordCall(
+		providerId: string,
+		success: boolean,
+		durationMs: number,
+	): void {
 		if (!this.records.has(providerId)) {
 			this.records.set(providerId, []);
 		}
@@ -24,33 +28,65 @@ export class ProviderUsageTracker {
 		}
 	}
 
-	private getRecordsInWindow(providerId: string, windowMinutes: number): UsageRecord[] {
+	private getRecordsInWindow(
+		providerId: string,
+		windowMinutes: number,
+	): UsageRecord[] {
 		const records = this.records.get(providerId);
 		if (!records) return [];
 		const cutoff = Date.now() - windowMinutes * 60 * 1000;
 		return records.filter((r) => r.timestamp >= cutoff);
 	}
 
-	getSuccessRate(providerId: string, windowMinutes: number = 60): number {
-		const records = this.getRecordsInWindow(providerId, windowMinutes);
+	getSuccessRate(
+		providerId: string,
+		windowMinutes: number = 60,
+	): number {
+		const records = this.getRecordsInWindow(
+			providerId,
+			windowMinutes,
+		);
 		if (records.length === 0) return 1.0;
 		const successCount = records.filter((r) => r.success).length;
 		return successCount / records.length;
 	}
 
-	getAvgResponseTime(providerId: string, windowMinutes: number = 60): number {
-		const records = this.getRecordsInWindow(providerId, windowMinutes);
+	getAvgResponseTime(
+		providerId: string,
+		windowMinutes: number = 60,
+	): number {
+		const records = this.getRecordsInWindow(
+			providerId,
+			windowMinutes,
+		);
 		if (records.length === 0) return 0;
 		const total = records.reduce((sum, r) => sum + r.durationMs, 0);
 		return total / records.length;
 	}
 
-	getCallCount(providerId: string, windowMinutes: number = 60): number {
+	getCallCount(
+		providerId: string,
+		windowMinutes: number = 60,
+	): number {
 		return this.getRecordsInWindow(providerId, windowMinutes).length;
 	}
 
-	getAllStats(): Record<string, { successRate: number; avgResponseTime: number; callCount: number }> {
-		const result: Record<string, { successRate: number; avgResponseTime: number; callCount: number }> = {};
+	getAllStats(): Record<
+		string,
+		{
+			successRate: number;
+			avgResponseTime: number;
+			callCount: number;
+		}
+	> {
+		const result: Record<
+			string,
+			{
+				successRate: number;
+				avgResponseTime: number;
+				callCount: number;
+			}
+		> = {};
 		for (const providerId of this.records.keys()) {
 			result[providerId] = {
 				successRate: this.getSuccessRate(providerId),

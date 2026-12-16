@@ -1,9 +1,15 @@
-import { ProviderRegistry, ProviderCategory } from './provider-registry.js';
+import {
+	ProviderRegistry,
+	ProviderCategory,
+} from './provider-registry.js';
 import { CooldownManager } from './cooldown-manager.js';
 import { ProviderUsageTracker } from './provider-usage-tracker.js';
-import { CallbackRegistry, ProviderEvent } from './provider-callbacks.js';
-import { classify_error, is_quota_exceeded, is_rate_limited } from '../common/error-mapping.js';
-import { get_provider_cooldown_config, get_provider_priority, get_provider_weight } from '../config/provider-config.js';
+import {
+	CallbackRegistry,
+	ProviderEvent,
+} from './provider-callbacks.js';
+import { classify_error } from '../common/error-mapping.js';
+import { get_provider_cooldown_config } from '../config/provider-config.js';
 import { ENABLE_CALLBACKS } from '../config/env.js';
 
 interface FallbackExecutorOptions {
@@ -21,7 +27,14 @@ export async function execute_with_fallback<T>(
 	executor: (providerInstance: any, providerId: string) => Promise<T>,
 	options: FallbackExecutorOptions,
 ): Promise<T> {
-	const { category, toolName, registry, cooldownManager, usageTracker, callbackRegistry } = options;
+	const {
+		category,
+		toolName,
+		registry,
+		cooldownManager,
+		usageTracker,
+		callbackRegistry,
+	} = options;
 	const errors: Array<{ providerId: string; error: unknown }> = [];
 
 	for (const candidateId of candidateIds) {
@@ -68,14 +81,28 @@ export async function execute_with_fallback<T>(
 			if (errorType === 'quota_exceeded') {
 				const cdConfig = get_provider_cooldown_config(providerId);
 				if (cdConfig?.type === 'monthly') {
-					cooldownManager.setMonthlyCooldown(providerId, 'quota_exceeded');
+					cooldownManager.setMonthlyCooldown(
+						providerId,
+						'quota_exceeded',
+					);
 				} else {
-					cooldownManager.setMonthlyCooldown(providerId, 'quota_exceeded');
+					cooldownManager.setMonthlyCooldown(
+						providerId,
+						'quota_exceeded',
+					);
 				}
 			} else if (errorType === 'rate_limited') {
-				cooldownManager.setCooldown(providerId, 60000, 'rate_limited');
+				cooldownManager.setCooldown(
+					providerId,
+					60000,
+					'rate_limited',
+				);
 			} else if (errorType === 'server_error') {
-				cooldownManager.setCooldown(providerId, 30000, 'server_error');
+				cooldownManager.setCooldown(
+					providerId,
+					30000,
+					'server_error',
+				);
 			}
 
 			await emit_callback_event(callbackRegistry, {
@@ -85,7 +112,8 @@ export async function execute_with_fallback<T>(
 				toolName,
 				timestamp: Date.now(),
 				success: false,
-				error: error instanceof Error ? error : new Error(String(error)),
+				error:
+					error instanceof Error ? error : new Error(String(error)),
 				metadata: { errorType },
 			});
 		}
@@ -96,7 +124,10 @@ export async function execute_with_fallback<T>(
 	}
 
 	const errorSummary = errors
-		.map((e) => `${e.providerId}: ${e.error instanceof Error ? e.error.message : String(e.error)}`)
+		.map(
+			(e) =>
+				`${e.providerId}: ${e.error instanceof Error ? e.error.message : String(e.error)}`,
+		)
 		.join('; ');
 
 	throw new Error(`All providers failed: ${errorSummary}`);

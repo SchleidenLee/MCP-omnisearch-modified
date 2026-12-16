@@ -60,7 +60,9 @@ export class ParallelImageSearchProvider {
 								max_results: Math.min(params.limit ?? 10, 20),
 							},
 						}),
-						signal: AbortSignal.timeout(config.search.parallel.timeout),
+						signal: AbortSignal.timeout(
+							config.search.parallel.timeout,
+						),
 					},
 				);
 

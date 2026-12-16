@@ -71,7 +71,9 @@ export const initialize_providers = () => {
 		for (const p of get_image_providers())
 			available_providers.search.add(p);
 	}
-	provider_status_entries.push(...get_image_provider_status_entries());
+	provider_status_entries.push(
+		...get_image_provider_status_entries(),
+	);
 
 	if (initialize_ai_search()) {
 		for (const p of get_ai_providers())

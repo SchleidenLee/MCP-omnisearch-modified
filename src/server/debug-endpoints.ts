@@ -22,11 +22,14 @@ export const set_debug_dependencies = (deps: {
 	callback_registry = deps.callbackRegistry;
 };
 
-export const setup_debug_endpoints = (server: McpServer<GenericSchema>) => {
+export const setup_debug_endpoints = (
+	server: McpServer<GenericSchema>,
+) => {
 	server.resource(
 		{
 			name: 'Provider Status',
-			description: 'Current status of all providers including cooldowns and stats',
+			description:
+				'Current status of all providers including cooldowns and stats',
 			uri: 'omnisearch://status/providers',
 		},
 		async () => {
@@ -36,7 +39,11 @@ export const setup_debug_endpoints = (server: McpServer<GenericSchema>) => {
 						{
 							uri: 'omnisearch://status/providers',
 							mimeType: 'application/json',
-							text: JSON.stringify({ error: 'Debug dependencies not initialized' }, null, 2),
+							text: JSON.stringify(
+								{ error: 'Debug dependencies not initialized' },
+								null,
+								2,
+							),
 						},
 					],
 				};

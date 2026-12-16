@@ -1,12 +1,24 @@
 # mcp-omnisearch
 
+## 0.1.1
+
+### Patch Changes
+
+- Make provider priority and weight settings (`API_PRIORITY_CONFIG`, `WEIGHT_CONFIG`) take effect: the registry now keeps each provider's configured priority and weight, which the provider selector reads when choosing a provider.
+
+  Apply the project's formatter to all source files.
+
 ## 0.1.0
 
 ### Minor Changes
 
-- Add Parallel as a provider for web search (fast mode, long excerpts), full page extraction (including PDFs), and a new `image_search` tool that returns direct image links, source pages and sizes.
+- Add Parallel as a provider for web search (fast mode, long
+  excerpts), full page extraction (including PDFs), and a new
+  `image_search` tool that returns direct image links, source pages
+  and sizes.
 
-  Set `PARALLEL_API_KEY` to enable all three. `image_search` is powered by Parallel only and has no fallback provider.
+  Set `PARALLEL_API_KEY` to enable all three. `image_search` is
+  powered by Parallel only and has no fallback provider.
 
 ## 0.0.25
 

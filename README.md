@@ -18,9 +18,9 @@ processing through four consolidated tools.
 ### 🔍 `web_search` — Web Search
 
 Search the web for information. Providers: parallel (high quality,
-long excerpts), tavily (factual/citations), brave
-(privacy/operators), kagi (quality/operators), exa (AI-semantic),
-kagi_enrichment (specialized indexes).
+long excerpts), tavily (factual/citations), brave (privacy/operators),
+kagi (quality/operators), exa (AI-semantic), kagi_enrichment
+(specialized indexes).
 
 Parameters:
 
@@ -84,8 +84,7 @@ Parameters:
 
 Extract, process, or summarize web content from URLs. Providers:
 parallel (full page content, including PDFs), tavily (content
-extraction), kagi (summarization of
-pages/videos/podcasts), firecrawl
+extraction), kagi (summarization of pages/videos/podcasts), firecrawl
 (scraping/crawling/mapping/structured extraction/interactive), exa
 (content retrieval/similar pages).
 
@@ -209,8 +208,8 @@ providers and add more as needed.
 ## ✨ Advanced Features: Priority, Fallback & Load Balancing
 
 MCP Omnisearch supports intelligent provider management through
-environment variables. These features are **configurable after installation**
-via environment variables — no code changes required.
+environment variables. These features are **configurable after
+installation** via environment variables — no code changes required.
 
 ### Auto-Select Provider
 
@@ -224,9 +223,9 @@ the server automatically selects the best available provider based on:
 
 ### Fallback Mechanism
 
-If the selected provider fails, the server automatically tries the next
-best provider. Failed providers can enter a **cooldown period** to prevent
-repeated failures:
+If the selected provider fails, the server automatically tries the
+next best provider. Failed providers can enter a **cooldown period**
+to prevent repeated failures:
 
 - **Rate limited (429)** → 60 second cooldown
 - **Server error (5xx)** → 30 second cooldown
@@ -235,18 +234,22 @@ repeated failures:
 ### Callback Hooks
 
 When `ENABLE_CALLBACKS=true`, external listeners can monitor provider
-events: `before_call`, `after_call`, `error`, `cooldown_enter`, `cooldown_exit`.
+events: `before_call`, `after_call`, `error`, `cooldown_enter`,
+`cooldown_exit`.
 
 ### Configurable via Environment Variables
 
 All advanced features are controlled by environment variables:
 
-- `API_PRIORITY_CONFIG`: JSON string defining provider priorities per category
-- `COOLDOWN_CONFIG`: JSON string defining per-provider cooldown behavior
+- `API_PRIORITY_CONFIG`: JSON string defining provider priorities per
+  category
+- `COOLDOWN_CONFIG`: JSON string defining per-provider cooldown
+  behavior
 - `WEIGHT_CONFIG`: JSON string defining provider weights
 - `ENABLE_CALLBACKS`: Set to `true` to enable callback event emission
 
-**If these variables are not set, defaults are used** (priority 5, weight 1, no special cooldown).
+**If these variables are not set, defaults are used** (priority 5,
+weight 1, no special cooldown).
 
 #### Example: Priority Configuration
 
@@ -260,16 +263,18 @@ Lower number = higher priority. Default priority is 5.
 
 #### Example: Cooldown Configuration
 
-Set `COOLDOWN_CONFIG` to use monthly cooldown for providers with limited
-free tiers:
+Set `COOLDOWN_CONFIG` to use monthly cooldown for providers with
+limited free tiers:
 
 ```bash
 COOLDOWN_CONFIG='{"tavily":{"type":"monthly"},"exa":{"type":"monthly"}}'
 ```
 
 Supported types:
+
 - `"type": "monthly"` — cooldown until the 1st of next month
-- `"type": "fixed", "duration_ms": 60000` — fixed cooldown for N milliseconds
+- `"type": "fixed", "duration_ms": 60000` — fixed cooldown for N
+  milliseconds
 
 Default: quota exceeded errors trigger monthly cooldown automatically.
 
@@ -281,12 +286,13 @@ Set `WEIGHT_CONFIG` to prefer Exa with higher weight:
 WEIGHT_CONFIG='{"exa":5,"tavily":3,"brave":1}'
 ```
 
-Higher weight = more likely to be selected in weighted random mode. Default weight is 1.
+Higher weight = more likely to be selected in weighted random mode.
+Default weight is 1.
 
 ### Debug Endpoint
 
-Check provider status, cooldown state, and call statistics via the
-MCP resource:
+Check provider status, cooldown state, and call statistics via the MCP
+resource:
 
 ```
 omnisearch://status/providers
@@ -361,8 +367,8 @@ API keys will be activated:
 - `EXA_API_KEY`: For Exa AI services (Search, Answer, Contents,
   Similar)
 - `LINKUP_API_KEY`: For Linkup AI search with sourced answers
-- `PARALLEL_API_KEY`: For Parallel (web search, image search, and
-  full page extraction)
+- `PARALLEL_API_KEY`: For Parallel (web search, image search, and full
+  page extraction)
 - `FIRECRAWL_API_KEY`: For Firecrawl services (Scrape, Crawl, Map,
   Extract, Actions)
 - `FIRECRAWL_BASE_URL`: For self-hosted Firecrawl instances (optional,
@@ -371,7 +377,8 @@ API keys will be activated:
   `file` (default) writes temp-file pointers, `inline` returns full
   content so MCP clients can handle indexing, truncation, or offload
   themselves.
-- `API_PRIORITY_CONFIG`: JSON string for provider priority configuration
+- `API_PRIORITY_CONFIG`: JSON string for provider priority
+  configuration
 - `COOLDOWN_CONFIG`: JSON string for per-provider cooldown behavior
 - `WEIGHT_CONFIG`: JSON string for provider weight configuration
 - `ENABLE_CALLBACKS`: Set to `true` to enable callback event hooks

@@ -58,7 +58,9 @@ export class ParallelSearchProvider implements SearchProvider {
 								}),
 							},
 						}),
-						signal: AbortSignal.timeout(config.search.parallel.timeout),
+						signal: AbortSignal.timeout(
+							config.search.parallel.timeout,
+						),
 					},
 				);
 

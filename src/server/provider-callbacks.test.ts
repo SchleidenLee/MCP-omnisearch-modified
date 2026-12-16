@@ -27,8 +27,12 @@ describe('CallbackRegistry', () => {
 
 	it('handles multiple callbacks', async () => {
 		const calls: string[] = [];
-		registry.register(async () => calls.push('cb1'));
-		registry.register(async () => calls.push('cb2'));
+		registry.register(async () => {
+			calls.push('cb1');
+		});
+		registry.register(async () => {
+			calls.push('cb2');
+		});
 
 		await registry.emit({
 			type: 'after_call',
@@ -47,7 +51,9 @@ describe('CallbackRegistry', () => {
 		registry.register(async () => {
 			throw new Error('Test error');
 		});
-		registry.register(async () => calls.push('cb2'));
+		registry.register(async () => {
+			calls.push('cb2');
+		});
 
 		await registry.emit({
 			type: 'error',

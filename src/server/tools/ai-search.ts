@@ -1,7 +1,11 @@
 import { McpServer } from 'tmcp';
 import type { GenericSchema } from 'valibot';
 import * as v from 'valibot';
-import { SearchProvider, BaseSearchParams, SearchResult } from '../../common/types.js';
+import {
+	SearchProvider,
+	BaseSearchParams,
+	SearchResult,
+} from '../../common/types.js';
 import { config } from '../../config/env.js';
 import { ProviderRegistry } from '../provider-registry.js';
 import { handle_tool_result } from './responses.js';
@@ -14,7 +18,10 @@ import {
 import { ExaAnswerProvider } from '../../providers/ai-response/exa-answer/index.js';
 import { KagiFastGPTProvider } from '../../providers/ai-response/kagi-fastgpt/index.js';
 import { LinkupProvider } from '../../providers/ai-response/linkup/index.js';
-import { get_provider_priority, get_provider_weight } from '../../config/provider-config.js';
+import {
+	get_provider_priority,
+	get_provider_weight,
+} from '../../config/provider-config.js';
 import { execute_with_fallback } from '../provider-fallback-executor.js';
 import {
 	get_cooldown_manager,
@@ -122,7 +129,9 @@ export const register_ai_search = (
 				provider: v.optional(
 					v.pipe(
 						v.picklist(provider_names),
-						v.description('AI search provider to use (optional, auto-selects best provider)'),
+						v.description(
+							'AI search provider to use (optional, auto-selects best provider)',
+						),
 					),
 				),
 				limit: limit_schema,
@@ -134,7 +143,10 @@ export const register_ai_search = (
 				'ai_search',
 				async () => {
 					if (!selector) {
-						const selected = providers.require(provider!, 'ai_search');
+						const selected = providers.require(
+							provider!,
+							'ai_search',
+						);
 						return selected.search({ query, limit });
 					}
 
@@ -143,7 +155,8 @@ export const register_ai_search = (
 						return selected.search({ query, limit });
 					}
 
-					const candidates = selector.selectWithFallback('ai_response');
+					const candidates =
+						selector.selectWithFallback('ai_response');
 					if (candidates.length === 0) {
 						throw new Error('No AI response providers available');
 					}
@@ -152,7 +165,8 @@ export const register_ai_search = (
 
 					return execute_with_fallback<SearchResult[]>(
 						candidates,
-						async (instance) => (instance as SearchProvider).search(params),
+						async (instance) =>
+							(instance as SearchProvider).search(params),
 						{
 							category: 'ai_response',
 							toolName: 'ai_search',

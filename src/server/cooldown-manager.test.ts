@@ -15,7 +15,9 @@ describe('CooldownManager', () => {
 	it('sets and respects fixed cooldown', () => {
 		manager.setCooldown('test-provider', 5000, 'rate_limited');
 		expect(manager.isAvailable('test-provider')).toBe(false);
-		expect(manager.getRemainingTime('test-provider')).toBeGreaterThan(0);
+		expect(manager.getRemainingTime('test-provider')).toBeGreaterThan(
+			0,
+		);
 	});
 
 	it('clears cooldown', () => {

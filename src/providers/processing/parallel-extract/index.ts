@@ -1,8 +1,16 @@
 import { handle_provider_error } from '../../../common/errors.js';
 import { http_json } from '../../../common/http.js';
 import { retry_with_backoff } from '../../../common/retry.js';
-import { ErrorType, ProcessingProvider, ProcessingResult, ProviderError } from '../../../common/types.js';
-import { validate_api_key, validate_processing_urls } from '../../../common/validation.js';
+import {
+	ErrorType,
+	ProcessingProvider,
+	ProcessingResult,
+	ProviderError,
+} from '../../../common/types.js';
+import {
+	validate_api_key,
+	validate_processing_urls,
+} from '../../../common/validation.js';
 import { config } from '../../../config/env.js';
 
 interface ParallelExtractResponse {
@@ -21,7 +29,9 @@ export class ParallelExtractProvider implements ProcessingProvider {
 	description =
 		'Read the full content of web pages (including PDFs and script-rendered pages) using Parallel Extract. Returns clean Markdown for each URL.';
 
-	async process_content(url: string | string[]): Promise<ProcessingResult> {
+	async process_content(
+		url: string | string[],
+	): Promise<ProcessingResult> {
 		const urls = validate_processing_urls(url, this.name);
 
 		const extract_request = async () => {
@@ -81,7 +91,8 @@ export class ParallelExtractProvider implements ProcessingProvider {
 					raw_contents,
 					metadata: {
 						word_count,
-						failed_urls: failed_urls.length > 0 ? failed_urls : undefined,
+						failed_urls:
+							failed_urls.length > 0 ? failed_urls : undefined,
 						urls_processed: urls.length,
 						successful_extractions: data.results.length,
 					},

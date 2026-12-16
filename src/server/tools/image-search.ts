@@ -7,27 +7,33 @@ import { ProviderRegistry } from '../provider-registry.js';
 import { handle_tool_result } from './responses.js';
 import { large_result_mode_schema, query_schema } from './schemas.js';
 import { get_provider_weight } from '../../config/provider-config.js';
-import { get_cooldown_manager, get_usage_tracker, get_search_registry } from '../global-provider-services.js';
+import {
+	get_usage_tracker,
+	get_search_registry,
+} from '../global-provider-services.js';
 
 const providers = new ProviderRegistry<ParallelImageSearchProvider>();
 
 export const initialize_image_search = (): boolean => {
 	providers.clear();
-	providers.register({
+	const definition = {
 		id: 'parallel_images',
 		name: 'parallel_images',
-		category: 'search',
+		category: 'search' as const,
 		api_key_name: 'PARALLEL_API_KEY',
 		tools: ['image_search'],
 		capabilities: ['image_search'],
 		api_key: config.search.parallel.api_key,
 		create: () => new ParallelImageSearchProvider(),
 		weight: get_provider_weight('parallel_images'),
-	});
+	};
+	providers.register(definition);
 
 	const search_registry = get_search_registry();
-	if (!search_registry.entries().some((e) => e.id === 'parallel_images')) {
-		search_registry.register(providers.entries()[0]);
+	if (
+		!search_registry.entries().some((e) => e.id === definition.id)
+	) {
+		search_registry.register(definition);
 	}
 
 	return providers.size > 0;
@@ -68,7 +74,9 @@ export const register_image_search = (
 				mode: v.optional(
 					v.pipe(
 						v.picklist(['fast', 'advanced']),
-						v.description('fast (default) is cheapest; advanced returns better matches but is slower and costs more'),
+						v.description(
+							'fast (default) is cheapest; advanced returns better matches but is slower and costs more',
+						),
 					),
 				),
 				large_result_mode: large_result_mode_schema,
@@ -85,11 +93,23 @@ export const register_image_search = (
 
 					const startTime = Date.now();
 					try {
-						const result = await selected.search_images({ query, limit, mode });
-						get_usage_tracker().recordCall('parallel_images', true, Date.now() - startTime);
+						const result = await selected.search_images({
+							query,
+							limit,
+							mode,
+						});
+						get_usage_tracker().recordCall(
+							'parallel_images',
+							true,
+							Date.now() - startTime,
+						);
 						return result;
 					} catch (error) {
-						get_usage_tracker().recordCall('parallel_images', false, Date.now() - startTime);
+						get_usage_tracker().recordCall(
+							'parallel_images',
+							false,
+							Date.now() - startTime,
+						);
 						throw error;
 					}
 				},

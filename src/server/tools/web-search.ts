@@ -1,7 +1,11 @@
 import { McpServer } from 'tmcp';
 import type { GenericSchema } from 'valibot';
 import * as v from 'valibot';
-import { SearchProvider, BaseSearchParams, SearchResult } from '../../common/types.js';
+import {
+	SearchProvider,
+	BaseSearchParams,
+	SearchResult,
+} from '../../common/types.js';
 import { ProviderRegistry } from '../provider-registry.js';
 import { handle_tool_result } from './responses.js';
 import {
@@ -19,7 +23,10 @@ import { ExaSearchProvider } from '../../providers/search/exa/index.js';
 import { KagiSearchProvider } from '../../providers/search/kagi/index.js';
 import { ParallelSearchProvider } from '../../providers/search/parallel/index.js';
 import { TavilySearchProvider } from '../../providers/search/tavily/index.js';
-import { get_provider_priority, get_provider_weight } from '../../config/provider-config.js';
+import {
+	get_provider_priority,
+	get_provider_weight,
+} from '../../config/provider-config.js';
 import { execute_with_fallback } from '../provider-fallback-executor.js';
 import {
 	get_cooldown_manager,
@@ -62,7 +69,10 @@ export const initialize_web_search = (): boolean => {
 			id,
 			name: id,
 			category: 'search' as const,
-			api_key_name: id === 'kagi_enrichment' ? 'KAGI_API_KEY' : `${id.toUpperCase()}_API_KEY`,
+			api_key_name:
+				id === 'kagi_enrichment'
+					? 'KAGI_API_KEY'
+					: `${id.toUpperCase()}_API_KEY`,
 			tools: ['web_search'] as const,
 			capabilities,
 			api_key: api_key_map[id],
@@ -144,7 +154,9 @@ export const register_web_search = (
 				provider: v.optional(
 					v.pipe(
 						v.picklist(provider_names),
-						v.description('Search provider to use (optional, auto-selects best provider)'),
+						v.description(
+							'Search provider to use (optional, auto-selects best provider)',
+						),
 					),
 				),
 				limit: limit_schema,
@@ -165,7 +177,10 @@ export const register_web_search = (
 				'web_search',
 				async () => {
 					if (!selector) {
-						const selected = providers.require(provider!, 'web_search');
+						const selected = providers.require(
+							provider!,
+							'web_search',
+						);
 						return selected.search({
 							query,
 							limit,
@@ -175,7 +190,10 @@ export const register_web_search = (
 					}
 
 					if (provider) {
-						const selected = providers.require(provider, 'web_search');
+						const selected = providers.require(
+							provider,
+							'web_search',
+						);
 						return selected.search({
 							query,
 							limit,
@@ -198,7 +216,8 @@ export const register_web_search = (
 
 					return execute_with_fallback<SearchResult[]>(
 						candidates,
-						async (instance) => (instance as SearchProvider).search(params),
+						async (instance) =>
+							(instance as SearchProvider).search(params),
 						{
 							category: 'search',
 							toolName: 'web_search',

@@ -1,4 +1,7 @@
-import { ProviderRegistry, ProviderCategory } from './provider-registry.js';
+import {
+	ProviderRegistry,
+	ProviderCategory,
+} from './provider-registry.js';
 import { CooldownManager } from './cooldown-manager.js';
 import { ProviderUsageTracker } from './provider-usage-tracker.js';
 import { CallbackRegistry } from './provider-callbacks.js';
@@ -12,15 +15,29 @@ const search_registry = new ProviderRegistry<any>();
 const ai_response_registry = new ProviderRegistry<any>();
 const processing_registry = new ProviderRegistry<any>();
 
-const search_selector = new ProviderSelector(search_registry, usage_tracker, cooldown_manager);
-const ai_response_selector = new ProviderSelector(ai_response_registry, usage_tracker, cooldown_manager);
-const processing_selector = new ProviderSelector(processing_registry, usage_tracker, cooldown_manager);
+const search_selector = new ProviderSelector(
+	search_registry,
+	usage_tracker,
+	cooldown_manager,
+);
+const ai_response_selector = new ProviderSelector(
+	ai_response_registry,
+	usage_tracker,
+	cooldown_manager,
+);
+const processing_selector = new ProviderSelector(
+	processing_registry,
+	usage_tracker,
+	cooldown_manager,
+);
 
 export const get_cooldown_manager = () => cooldown_manager;
 export const get_usage_tracker = () => usage_tracker;
 export const get_callback_registry = () => callback_registry;
 
-export const get_registry_for_category = (category: ProviderCategory): ProviderRegistry<any> => {
+export const get_registry_for_category = (
+	category: ProviderCategory,
+): ProviderRegistry<any> => {
 	switch (category) {
 		case 'search':
 			return search_registry;
@@ -31,7 +48,9 @@ export const get_registry_for_category = (category: ProviderCategory): ProviderR
 	}
 };
 
-export const get_selector_for_category = (category: ProviderCategory): ProviderSelector => {
+export const get_selector_for_category = (
+	category: ProviderCategory,
+): ProviderSelector => {
 	switch (category) {
 		case 'search':
 			return search_selector;

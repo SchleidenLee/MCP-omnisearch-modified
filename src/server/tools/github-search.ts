@@ -12,9 +12,7 @@ import {
 } from './schemas.js';
 import { get_provider_weight } from '../../config/provider-config.js';
 import {
-	get_cooldown_manager,
 	get_usage_tracker,
-	get_callback_registry,
 	get_search_registry,
 } from '../global-provider-services.js';
 
@@ -22,10 +20,10 @@ const providers = new ProviderRegistry<GitHubSearchProvider>();
 
 export const initialize_github_search = (): boolean => {
 	providers.clear();
-	providers.register({
+	const definition = {
 		id: 'github',
 		name: 'github',
-		category: 'search',
+		category: 'search' as const,
 		api_key_name: 'GITHUB_API_KEY',
 		tools: ['github_search'],
 		modes: ['code', 'repositories', 'users'],
@@ -33,15 +31,14 @@ export const initialize_github_search = (): boolean => {
 		api_key: config.search.github.api_key,
 		create: () => new GitHubSearchProvider(),
 		weight: get_provider_weight('github'),
-	});
+	};
+	providers.register(definition);
 
 	const search_registry = get_search_registry();
-	const github_entry = providers.entries()[0];
-	if (github_entry) {
-		const existing = search_registry.entries().find((e) => e.id === 'github');
-		if (!existing) {
-			search_registry.register(github_entry);
-		}
+	if (
+		!search_registry.entries().some((e) => e.id === definition.id)
+	) {
+		search_registry.register(definition);
 	}
 
 	return providers.size > 0;
@@ -109,17 +106,32 @@ export const register_github_search = (
 								result = await selected.search_code({ query, limit });
 								break;
 							case 'repositories':
-								result = await selected.search_repositories({ query, limit, sort });
+								result = await selected.search_repositories({
+									query,
+									limit,
+									sort,
+								});
 								break;
 							case 'users':
-								result = await selected.search_users({ query, limit });
+								result = await selected.search_users({
+									query,
+									limit,
+								});
 								break;
 						}
 
-						get_usage_tracker().recordCall('github', true, Date.now() - startTime);
+						get_usage_tracker().recordCall(
+							'github',
+							true,
+							Date.now() - startTime,
+						);
 						return result;
 					} catch (error) {
-						get_usage_tracker().recordCall('github', false, Date.now() - startTime);
+						get_usage_tracker().recordCall(
+							'github',
+							false,
+							Date.now() - startTime,
+						);
 						throw error;
 					}
 				},

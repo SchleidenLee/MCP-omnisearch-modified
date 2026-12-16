@@ -91,7 +91,8 @@ const extractStatusCode = (error: unknown): number | undefined => {
 		error.details !== null &&
 		'status' in error.details
 	) {
-		return (error.details as Record<string, unknown>).status as number;
+		return (error.details as Record<string, unknown>)
+			.status as number;
 	}
 	if (
 		typeof error === 'object' &&

@@ -50,6 +50,8 @@ export interface RegisteredProvider<T> {
 	tools: readonly string[];
 	modes: readonly string[];
 	capabilities: readonly string[];
+	priority?: number;
+	weight?: number;
 }
 
 export class ProviderRegistry<T> {
@@ -105,6 +107,8 @@ export class ProviderRegistry<T> {
 		this.providers.set(definition.id, {
 			...base_status,
 			instance,
+			priority: definition.priority,
+			weight: definition.weight,
 			description:
 				definition.description ??
 				(instance as { description?: string }).description,

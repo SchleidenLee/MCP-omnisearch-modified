@@ -14,7 +14,11 @@ describe('ProviderSelector', () => {
 		registry = new ProviderRegistry<any>();
 		tracker = new ProviderUsageTracker();
 		cooldownManager = new CooldownManager();
-		selector = new ProviderSelector(registry, tracker, cooldownManager);
+		selector = new ProviderSelector(
+			registry,
+			tracker,
+			cooldownManager,
+		);
 
 		registry.register({
 			id: 'provider1',

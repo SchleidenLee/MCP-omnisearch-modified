@@ -19,7 +19,10 @@ interface CooldownConfigMap {
 	[providerId: string]: CooldownConfig;
 }
 
-const parseJsonEnv = <T>(envValue: string | undefined, fallback: T): T => {
+const parseJsonEnv = <T>(
+	envValue: string | undefined,
+	fallback: T,
+): T => {
 	if (!envValue) return fallback;
 	try {
 		return JSON.parse(envValue) as T;

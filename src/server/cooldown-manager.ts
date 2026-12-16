@@ -6,14 +6,26 @@ export interface CooldownStatus {
 export class CooldownManager {
 	private readonly cooldowns = new Map<string, CooldownStatus>();
 
-	setCooldown(providerId: string, durationMs: number, reason: string): void {
+	setCooldown(
+		providerId: string,
+		durationMs: number,
+		reason: string,
+	): void {
 		const availableAt = Date.now() + durationMs;
 		this.cooldowns.set(providerId, { availableAt, reason });
 	}
 
 	setMonthlyCooldown(providerId: string, reason: string): void {
 		const now = new Date();
-		const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
+		const nextMonth = new Date(
+			now.getFullYear(),
+			now.getMonth() + 1,
+			1,
+			0,
+			0,
+			0,
+			0,
+		);
 		const availableAt = nextMonth.getTime();
 		this.cooldowns.set(providerId, { availableAt, reason });
 	}
@@ -44,6 +56,8 @@ export class CooldownManager {
 	}
 
 	isInCooldown(providerId: string): boolean {
-		return this.cooldowns.has(providerId) && !this.isAvailable(providerId);
+		return (
+			this.cooldowns.has(providerId) && !this.isAvailable(providerId)
+		);
 	}
 }

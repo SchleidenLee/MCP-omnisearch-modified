@@ -27,7 +27,10 @@ import { FirecrawlScrapeProvider } from '../../providers/processing/firecrawl-sc
 import { KagiSummarizerProvider } from '../../providers/processing/kagi-summarizer/index.js';
 import { ParallelExtractProvider } from '../../providers/processing/parallel-extract/index.js';
 import { TavilyExtractProvider } from '../../providers/processing/tavily-extract/index.js';
-import { get_provider_priority, get_provider_weight } from '../../config/provider-config.js';
+import {
+	get_provider_priority,
+	get_provider_weight,
+} from '../../config/provider-config.js';
 import { execute_with_fallback } from '../provider-fallback-executor.js';
 import {
 	get_cooldown_manager,
@@ -90,7 +93,9 @@ export const initialize_web_extract = (): boolean => {
 			modes,
 			capabilities,
 			create,
-			priority: priorityKey ? get_provider_priority('processing', priorityKey) : undefined,
+			priority: priorityKey
+				? get_provider_priority('processing', priorityKey)
+				: undefined,
 			weight: weightKey ? get_provider_weight(weightKey) : undefined,
 		};
 
@@ -126,11 +131,31 @@ export const initialize_web_extract = (): boolean => {
 		capabilities: readonly string[];
 		create: () => ProcessingProvider;
 	}> = [
-		{ mode: 'scrape', capabilities: ['scraping'], create: () => new FirecrawlScrapeProvider() },
-		{ mode: 'crawl', capabilities: ['crawling'], create: () => new FirecrawlCrawlProvider() },
-		{ mode: 'map', capabilities: ['site_mapping'], create: () => new FirecrawlMapProvider() },
-		{ mode: 'extract', capabilities: ['structured_extraction'], create: () => new FirecrawlExtractProvider() },
-		{ mode: 'actions', capabilities: ['browser_actions'], create: () => new FirecrawlActionsProvider() },
+		{
+			mode: 'scrape',
+			capabilities: ['scraping'],
+			create: () => new FirecrawlScrapeProvider(),
+		},
+		{
+			mode: 'crawl',
+			capabilities: ['crawling'],
+			create: () => new FirecrawlCrawlProvider(),
+		},
+		{
+			mode: 'map',
+			capabilities: ['site_mapping'],
+			create: () => new FirecrawlMapProvider(),
+		},
+		{
+			mode: 'extract',
+			capabilities: ['structured_extraction'],
+			create: () => new FirecrawlExtractProvider(),
+		},
+		{
+			mode: 'actions',
+			capabilities: ['browser_actions'],
+			create: () => new FirecrawlActionsProvider(),
+		},
 	];
 	for (const { mode, capabilities, create } of firecrawl_modes) {
 		registerProvider(
@@ -166,7 +191,10 @@ export const initialize_web_extract = (): boolean => {
 			'EXA_API_KEY',
 			[mode],
 			mode === 'contents' ? ['content_retrieval'] : ['similar_pages'],
-			() => mode === 'contents' ? new ExaContentsProvider() : new ExaSimilarProvider(),
+			() =>
+				mode === 'contents'
+					? new ExaContentsProvider()
+					: new ExaSimilarProvider(),
 			'exa',
 			'exa',
 		);
@@ -225,7 +253,9 @@ export const register_web_extract = (
 				provider: v.optional(
 					v.pipe(
 						v.picklist(available),
-						v.description('Processing provider to use (optional, auto-selects best provider)'),
+						v.description(
+							'Processing provider to use (optional, auto-selects best provider)',
+						),
 					),
 				),
 				mode: v.optional(
@@ -268,7 +298,8 @@ export const register_web_extract = (
 				async () => {
 					if (provider) {
 						const provider_name = provider as WebExtractProvider;
-						const resolved_mode = mode || default_modes[provider_name];
+						const resolved_mode =
+							mode || default_modes[provider_name];
 						const allowed = valid_modes[provider_name];
 
 						if (allowed && !allowed.includes(resolved_mode)) {
@@ -288,20 +319,36 @@ export const register_web_extract = (
 
 						const startTime = Date.now();
 						try {
-							const result = await selected.process_content(url, extract_depth);
-							get_usage_tracker().recordCall(key, true, Date.now() - startTime);
-							return include_raw_contents ? result : omit_raw_contents(result);
+							const result = await selected.process_content(
+								url,
+								extract_depth,
+							);
+							get_usage_tracker().recordCall(
+								key,
+								true,
+								Date.now() - startTime,
+							);
+							return include_raw_contents
+								? result
+								: omit_raw_contents(result);
 						} catch (error) {
-							get_usage_tracker().recordCall(key, false, Date.now() - startTime);
+							get_usage_tracker().recordCall(
+								key,
+								false,
+								Date.now() - startTime,
+							);
 							throw error;
 						}
 					}
 
 					if (!selector) {
-						throw new Error('web_extract auto-select requires at least one available provider');
+						throw new Error(
+							'web_extract auto-select requires at least one available provider',
+						);
 					}
 
-					const candidates = selector.selectWithFallback('processing');
+					const candidates =
+						selector.selectWithFallback('processing');
 					if (candidates.length === 0) {
 						throw new Error('No processing providers available');
 					}
@@ -322,7 +369,10 @@ export const register_web_extract = (
 								resolved_mode = 'extract';
 							}
 
-							return (instance as ProcessingProvider).process_content(url, extract_depth);
+							return (instance as ProcessingProvider).process_content(
+								url,
+								extract_depth,
+							);
 						},
 						{
 							category: 'processing',

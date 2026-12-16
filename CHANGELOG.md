@@ -4,7 +4,10 @@
 
 ### Patch Changes
 
-- Make provider priority and weight settings (`API_PRIORITY_CONFIG`, `WEIGHT_CONFIG`) take effect: the registry now keeps each provider's configured priority and weight, which the provider selector reads when choosing a provider.
+- Make provider priority and weight settings (`API_PRIORITY_CONFIG`,
+  `WEIGHT_CONFIG`) take effect: the registry now keeps each provider's
+  configured priority and weight, which the provider selector reads
+  when choosing a provider.
 
   Apply the project's formatter to all source files.
 
